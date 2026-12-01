@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rauchfrei">
+<meta name="theme-color" content="#07140f">
+<title>Rauchfrei</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<style>html,body{touch-action:pan-x pan-y}</style>
+<script src="zoomsperre.js"></script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="top">
+  <div>
+    <p id="datum" class="eyebrow"></p>
+    <h1 id="titel">Heute</h1>
+  </div>
+</header>
+
+<main>
+  <!-- HEUTE -->
+  <section id="view-heute" class="view active">
+    <div id="hero" class="hero">
+      <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
+        <circle class="spur" cx="60" cy="60" r="52"/>
+        <circle id="ring-fg" class="fg" cx="60" cy="60" r="52"/>
+      </svg>
+      <div class="hero-mitte"><b id="heute-zahl">0</b><span id="heute-von">von 10 erlaubt</span></div>
+      <div id="zigs" class="zigs"></div>
+      <p id="hero-satz" class="hero-satz"></p>
+    </div>
+
+    <button id="btn-zig" class="gross">🚬 Zigarette geraucht</button>
+    <button id="btn-lust" class="lust">🌬️ Ich hab gerade Lust zu rauchen</button>
+    <div class="klein"><button id="btn-minus">− eine zurück</button></div>
+
+    <div class="kl">
+      <div class="kachel"><b id="k-seit">–</b><span>seit der letzten Zigarette</span></div>
+      <div class="kachel"><b id="k-heute-geld">–</b><span>heute gespart</span></div>
+    </div>
+
+    <h2 class="sec">Heute</h2>
+    <div id="heute-log"></div>
+  </section>
+
+  <!-- FORTSCHRITT -->
+  <section id="view-fortschritt" class="view">
+    <div class="kl">
+      <div class="kachel"><b id="f-tage">0</b><span>Tage dabei</span></div>
+      <div class="kachel"><b id="f-weniger">0</b><span>Zigaretten weniger als früher</span></div>
+      <div class="kachel"><b id="f-geld">0 €</b><span>gespart</span></div>
+      <div class="kachel"><b id="f-zeit">0</b><span>Lebenszeit gewonnen (ca.)</span></div>
+      <div class="kachel breit"><b id="f-lust">0</b><span>Mal Suchtdruck ausgehalten</span></div>
+    </div>
+
+    <h2 class="sec">Letzte 14 Tage</h2>
+    <div id="chart" class="chart"></div>
+    <p class="hint">Rot heißt: über deiner Höchstgrenze an dem Tag.</p>
+
+    <h2 class="sec">Dein Körper erholt sich</h2>
+    <div id="meilen" class="kachel" style="padding:6px 14px"></div>
+    <p class="hint">Die Zeit zählt ab deiner letzten Zigarette. Die Angaben sind typische Richtwerte, kein Arztbefund.</p>
+
+    <h2 class="sec">Was löst es aus?</h2>
+    <div id="ausloeser" class="kachel"></div>
+  </section>
+
+  <!-- MEIN WEG -->
+  <section id="view-weg" class="view">
+    <h2 class="sec" style="margin-top:6px">Meine Gründe</h2>
+    <div id="gruende"></div>
+    <div class="row"><button id="btn-grund" class="ghost">+ Grund hinzufügen</button></div>
+
+    <h2 class="sec">Mein Plan</h2>
+    <div class="kachel">
+      <div id="plan-text"></div>
+      <div class="balken"><i id="plan-balken" style="width:0"></i></div>
+    </div>
+    <div class="row"><button id="btn-plan" class="ghost">Zahlen und Plan ändern</button></div>
+
+    <h2 class="sec">Sicherung</h2>
+    <div class="row">
+      <button id="btn-export" class="ghost">⬇︎ Sichern</button>
+      <button id="btn-import" class="ghost">⬆︎ Laden</button>
+      <input id="datei-import" type="file" accept="application/json" hidden>
+    </div>
+    <p class="hint">Alles bleibt auf diesem Gerät. Sichern legt eine Kopie als Datei an.</p>
+  </section>
+</main>
+
+<nav class="dock" aria-label="Hauptnavigation">
+  <button data-view="heute" class="nav active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>
+    <span>Heute</span>
+  </button>
+  <button data-view="fortschritt" class="nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+    <span>Fortschritt</span>
+  </button>
+  <button data-view="weg" class="nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.4-7 10-7 10z"/></svg>
+    <span>Mein Weg</span>
+  </button>
+</nav>
+
+<!-- Auslöser wählen -->
+<div id="sheet-ausloeser" class="sheet" hidden>
+  <div class="sheet-card">
+    <div class="grab"></div>
+    <h2>Was war der Auslöser?</h2>
+    <div id="chips" class="chips"></div>
+    <button id="ausl-ohne" class="ghost" style="width:100%">Ohne Angabe</button>
+  </div>
+</div>
+
+<!-- Suchtdruck -->
+<div id="sheet-lust" class="sheet" hidden>
+  <div class="sheet-card">
+    <div class="grab"></div>
+    <h2>Das geht vorbei</h2>
+    <p class="hint" style="margin-top:0">Suchtdruck baut sich nach wenigen Minuten von allein ab. Atme mit dem Kreis, bis die Zeit um ist.</p>
+    <div id="atem" class="atem"><span id="atem-text">Ein</span></div>
+    <div id="lust-zeit" class="zeit">10:00</div>
+    <div id="tipp" class="tipp"></div>
+    <div class="row">
+      <button id="lust-doch" class="ghost">Doch geraucht</button>
+      <button id="lust-ok" class="cta">Geschafft ✓</button>
+    </div>
+    <button id="lust-zu" class="ghost" style="width:100%;margin-top:10px">Schließen</button>
+  </div>
+</div>
+
+<!-- Zahlen und Plan -->
+<div id="sheet-plan" class="sheet" hidden>
+  <form id="form-plan" class="sheet-card" autocomplete="off">
+    <div class="grab"></div>
+    <h2>Zahlen und Plan</h2>
+    <div class="zwei">
+      <label class="feld">Früher am Tag (Stück)
+        <input id="p-vorher" type="number" min="1" max="200" inputmode="numeric" required>
+      </label>
+      <label class="feld">Höchstgrenze heute
+        <input id="p-limit" type="number" min="0" max="200" inputmode="numeric" required>
+      </label>
+    </div>
+    <div class="zwei">
+      <label class="feld">Preis je Packung (€)
+        <input id="p-preis" type="text" inputmode="decimal" required>
+      </label>
+      <label class="feld">Zigaretten je Packung
+        <input id="p-packung" type="number" min="1" max="100" inputmode="numeric" required>
+      </label>
+    </div>
+    <label class="check"><input id="p-auto" type="checkbox"> Grenze automatisch senken</label>
+    <div class="zwei">
+      <label class="feld">um (Stück)
+        <input id="p-schritt" type="number" min="1" max="20" inputmode="numeric">
+      </label>
+      <label class="feld">alle … Tage
+        <input id="p-tage" type="number" min="1" max="60" inputmode="numeric">
+      </label>
+    </div>
+    <p class="hint">Mit der Automatik fängst du bei der Grenze von heute an und sinkst Schritt für Schritt bis 0. Aus lässt du die Grenze, wie sie ist.</p>
+    <div class="row">
+      <button type="button" id="p-abbruch" class="ghost">Abbrechen</button>
+      <button type="submit" class="cta">Speichern</button>
+    </div>
+  </form>
+</div>
+
+<!-- Neuigkeiten -->
+<div id="news" class="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="news-titel">
+    <div class="grab"></div>
+    <h2 id="news-titel">✨ Neu in Rauchfrei</h2>
+    <ul id="news-liste" class="news"></ul>
+    <button id="btn-news" class="cta">Verstanden</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+<script src="hilfe.js" data-app="Rauchfrei" data-accent="#3ddc97" data-bottom="90" defer></script>
+<script src="push.js" data-app="Rauchfrei" defer></script>
+</body>
+</html>
