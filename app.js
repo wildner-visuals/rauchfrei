@@ -4,12 +4,13 @@
   'use strict';
 
   const KEY = 'rauchfrei.v1';
-  const NEWS_ID = 'rauchfrei-v2';
+  const NEWS_ID = 'rauchfrei-v5';
   const NEWS_KEY = 'rauchfrei.news';
   const NEWS = [
-    'Neu: „Tage in Folge im Rahmen“ zeigt, wie lange du deine Grenze schon hältst.',
-    'Neu: Eine Zigarette im Heute-Verlauf antippen und sie entfernen, falls sie falsch eingetragen wurde.',
-    'Suchtdruck-Knopf: 10-Minuten-Timer mit Atemkreis und Ablenkungstipps.',
+    'Rückgängig: Versehentlich entfernt? Eintrag oder Grund holst du direkt in der Meldung zurück.',
+    'Gründe schreibst du jetzt direkt ins Feld unter „Mein Weg“, Enter speichert.',
+    'Mehr Gefühl: Jede gehaltene Lust lässt den Ring aufleuchten, Fenster gleiten weich, Esc schließt sie.',
+    'Besser lesbar: „Erinnerungen aufs Handy“ und der Hinweis oben haben jetzt genug Kontrast.',
   ];
   const AUSLOESER = ['Stress', 'Kaffee', 'Pause', 'Langeweile', 'Alkohol', 'Nach dem Essen', 'Gesellschaft', 'Gewohnheit'];
   const TIPPS = [
@@ -143,26 +144,30 @@
 
   let wartetAufAusloeser = false;
   function eintragen(grund) {
-    db.log.push({ t: Date.now(), g: grund || '' });
+    const eintrag = { t: Date.now(), g: grund || '' };
+    db.log.push(eintrag);
     speichern();
     const c = anzahl(dkey());
     const g = grenze(dkey());
     if (navigator.vibrate) navigator.vibrate(12);
-    toast(c === g ? 'Grenze erreicht. Ab jetzt keine mehr.' : c > g ? 'Über der Grenze. Morgen neu.' : `Nr. ${c} eingetragen`);
+    toast(c === g ? 'Grenze erreicht. Ab jetzt keine mehr.' : c > g ? 'Über der Grenze. Morgen neu.' : `Nr. ${c} eingetragen`,
+      () => { db.log = db.log.filter((x) => x !== eintrag); speichern(); render(); toast('Zurückgenommen'); });
     render();
+    const neu = $('zigs').children[c - 1];
+    if (neu) neu.classList.add('neu');
   }
   $('btn-zig').addEventListener('click', () => {
     $('chips').innerHTML = AUSLOESER.map((a) => `<button type="button" class="chip" data-a="${esc(a)}">${esc(a)}</button>`).join('');
-    $('sheet-ausloeser').hidden = false;
+    auf($('sheet-ausloeser'));
   });
   $('chips').addEventListener('click', (e) => {
     const b = e.target.closest('[data-a]');
     if (!b) return;
-    $('sheet-ausloeser').hidden = true;
+    zu($('sheet-ausloeser'));
     eintragen(b.dataset.a);
   });
-  $('ausl-ohne').addEventListener('click', () => { $('sheet-ausloeser').hidden = true; eintragen(''); });
-  $('sheet-ausloeser').addEventListener('click', (e) => { if (e.target === $('sheet-ausloeser')) $('sheet-ausloeser').hidden = true; });
+  $('ausl-ohne').addEventListener('click', () => { zu($('sheet-ausloeser')); eintragen(''); });
+  $('sheet-ausloeser').addEventListener('click', (e) => { if (e.target === $('sheet-ausloeser')) zu($('sheet-ausloeser')); });
   // Einzelnen Eintrag von heute entfernen (falls falsch angetippt)
   $('heute-log').addEventListener('click', (e) => {
     const b = e.target.closest('[data-t]');
@@ -170,9 +175,9 @@
     const t = Number(b.dataset.t);
     const i = db.log.findIndex((x) => x.t === t);
     if (i < 0) return;
-    db.log.splice(i, 1);
+    const [weg] = db.log.splice(i, 1);
     speichern();
-    toast('Eintrag entfernt');
+    toast('Eintrag entfernt', () => { db.log.push(weg); speichern(); render(); toast('Wiederhergestellt'); });
     render();
   });
   $('btn-minus').addEventListener('click', () => {
@@ -182,7 +187,7 @@
     const letzte = heute.reduce((a, b) => (a.t > b.t ? a : b));
     db.log = db.log.filter((e) => e !== letzte);
     speichern();
-    toast('Letzte entfernt');
+    toast('Letzte entfernt', () => { db.log.push(letzte); speichern(); render(); toast('Wiederhergestellt'); });
     render();
   });
 
@@ -191,7 +196,7 @@
   let lustEnde = 0;
   function lustStart() {
     lustEnde = Date.now() + 10 * 60 * 1000;
-    $('sheet-lust').hidden = false;
+    auf($('sheet-lust'));
     let ein = false;
     const tick = () => {
       const rest = Math.max(0, lustEnde - Date.now());
@@ -211,10 +216,15 @@
     lustTimer = setInterval(() => { n++; tick(); if (n % 4 === 0) atmen(); if (n % 25 === 0) tipp(); }, 1000);
     setTimeout(atmen, 100);
   }
-  function lustZu() { clearInterval(lustTimer); $('sheet-lust').hidden = true; $('atem').classList.remove('gross'); }
+  function lustZu() { clearInterval(lustTimer); zu($('sheet-lust')); $('atem').classList.remove('gross'); }
   $('btn-lust').addEventListener('click', lustStart);
   $('lust-zu').addEventListener('click', lustZu);
-  $('lust-ok').addEventListener('click', () => { db.lust++; speichern(); lustZu(); toast('Stark! Das war es wert. 💪'); render(); });
+  $('lust-ok').addEventListener('click', () => {
+    db.lust++; speichern(); lustZu(); toast('Stark! Das war es wert. 💪'); render();
+    // Erfolg sichtbar machen: Ring leuchtet kurz grün auf
+    const h = $('hero'); h.classList.remove('stark'); void h.offsetWidth; h.classList.add('stark');
+    if (navigator.vibrate) navigator.vibrate([12, 40, 18]);
+  });
   $('lust-doch').addEventListener('click', () => { lustZu(); $('btn-zig').click(); });
 
   /* ---------- Fortschritt ---------- */
@@ -277,12 +287,18 @@
   $('gruende').addEventListener('click', (e) => {
     const b = e.target.closest('[data-del]');
     if (!b) return;
-    db.gruende.splice(Number(b.dataset.del), 1);
+    const i = Number(b.dataset.del);
+    const [weg] = db.gruende.splice(i, 1);
     speichern(); render();
+    toast('Grund entfernt', () => { db.gruende.splice(Math.min(i, db.gruende.length), 0, weg); speichern(); render(); toast('Wiederhergestellt'); });
   });
-  $('btn-grund').addEventListener('click', () => {
-    const t = prompt('Warum willst du aufhören?');
-    if (t && t.trim()) { db.gruende.push(t.trim().slice(0, 140)); speichern(); render(); }
+  $('form-grund').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const t = $('grund-text').value.trim();
+    if (!t) { $('grund-text').focus(); return; }
+    db.gruende.push(t.slice(0, 140)); speichern(); render();
+    $('grund-text').value = '';
+    toast('Grund gespeichert 💚');
   });
 
   function planOeffnen() {
@@ -293,10 +309,10 @@
     $('p-auto').checked = db.auto;
     $('p-schritt').value = db.schritt;
     $('p-tage').value = db.tage;
-    $('sheet-plan').hidden = false;
+    auf($('sheet-plan'));
   }
   $('btn-plan').addEventListener('click', planOeffnen);
-  $('p-abbruch').addEventListener('click', () => { $('sheet-plan').hidden = true; });
+  $('p-abbruch').addEventListener('click', () => zu($('sheet-plan')));
   $('form-plan').addEventListener('submit', (e) => {
     e.preventDefault();
     const zahl = (id, min, max, std) => Math.max(min, Math.min(max, parseInt($(id).value, 10) || std));
@@ -313,7 +329,7 @@
     db.preis = Math.max(0.1, parseFloat(String($('p-preis').value).replace(',', '.')) || 9);
     if (!db.eingerichtet) { db.eingerichtet = true; db.start = dkey(); db.startZeit = Date.now(); }
     speichern();
-    $('sheet-plan').hidden = true;
+    zu($('sheet-plan'));
     toast('Gespeichert');
     render();
   });
@@ -359,13 +375,35 @@
   document.querySelectorAll('.nav').forEach((b) => b.addEventListener('click', () => zeige(b.dataset.view)));
 
   let toastTimer;
-  function toast(text) {
+  function toast(text, rueckgaengig) {
     const t = $('toast');
     t.textContent = text;
+    if (rueckgaengig) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = 'Rückgängig';
+      b.addEventListener('click', () => { t.hidden = true; rueckgaengig(); });
+      t.append(b);
+    }
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+    toastTimer = setTimeout(() => { t.hidden = true; }, rueckgaengig ? 5000 : 2200);
   }
+  // Fenster weich schließen (bei reduzierter Bewegung sofort)
+  function zu(el) {
+    if (el.hidden) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.hidden = true; return; }
+    el.classList.add('zu');
+    clearTimeout(el._zu);
+    el._zu = setTimeout(() => { el.hidden = true; el.classList.remove('zu'); }, 180);
+  }
+  function auf(el) { clearTimeout(el._zu); el.classList.remove('zu'); el.hidden = false; }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!$('sheet-lust').hidden) lustZu();
+    else if (!$('sheet-ausloeser').hidden) zu($('sheet-ausloeser'));
+    else if (!$('sheet-plan').hidden && db.eingerichtet) zu($('sheet-plan'));
+    else if (!$('news').hidden) $('btn-news').click();
+  });
 
   function render() { renderHeute(); renderFortschritt(); renderWeg(); }
 
@@ -375,7 +413,7 @@
     $('news-liste').innerHTML = NEWS.map((t) => `<li>${esc(t)}</li>`).join('');
     $('news').hidden = false;
   }
-  $('btn-news').addEventListener('click', () => { localStorage.setItem(NEWS_KEY, NEWS_ID); $('news').hidden = true; });
+  $('btn-news').addEventListener('click', () => { localStorage.setItem(NEWS_KEY, NEWS_ID); zu($('news')); });
 
   /* ---------- Start ---------- */
   render();
