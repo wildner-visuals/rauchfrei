@@ -220,3 +220,8 @@ main{padding:0 16px}
 /* Feinschliff: sichtbarer Fokus für Tastatur, ruhige Bewegung bei reduzierter Bewegung */
 :focus-visible{outline:2px solid var(--accent,#3b82f6);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Eintrag von heute entfernen */
+.log-zeile{align-items:center}
+.log-weg{flex:none;width:30px;height:30px;border-radius:10px;color:var(--muted);font-size:14px}
+.log-weg:hover,.log-weg:focus-visible{color:var(--alarm,#ff6b6b)}

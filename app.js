@@ -4,12 +4,12 @@
   'use strict';
 
   const KEY = 'rauchfrei.v1';
-  const NEWS_ID = 'rauchfrei-v1';
+  const NEWS_ID = 'rauchfrei-v2';
   const NEWS_KEY = 'rauchfrei.news';
   const NEWS = [
-    'Heute: Zähler mit Höchstgrenze (Start 10 pro Tag), jede Zigarette tippst du ein, optional mit Auslöser.',
+    'Neu: „Tage in Folge im Rahmen“ zeigt, wie lange du deine Grenze schon hältst.',
+    'Neu: Eine Zigarette im Heute-Verlauf antippen und sie entfernen, falls sie falsch eingetragen wurde.',
     'Suchtdruck-Knopf: 10-Minuten-Timer mit Atemkreis und Ablenkungstipps.',
-    'Fortschritt: gespartes Geld, gewonnene Lebenszeit, 14-Tage-Verlauf und die Erholung deines Körpers.',
   ];
   const AUSLOESER = ['Stress', 'Kaffee', 'Pause', 'Langeweile', 'Alkohol', 'Nach dem Essen', 'Gesellschaft', 'Gewohnheit'];
   const TIPPS = [
@@ -83,6 +83,18 @@
     }
     return Math.max(0, Math.round(s));
   }
+  // Tage in Folge, an denen die Grenze eingehalten wurde (heute zählt, solange die Grenze hält)
+  function serie() {
+    let n = 0;
+    for (let i = 0; i < 3650; i++) {
+      const k = dkey(addTage(new Date(), -i));
+      if (k < db.start) break;
+      const c = anzahl(k);
+      if (c > grenze(k)) break;
+      n++;
+    }
+    return n;
+  }
   function seitLetzter() {
     const last = db.log.length ? Math.max(...db.log.map((e) => e.t)) : db.startZeit;
     return Date.now() - last;
@@ -121,9 +133,10 @@
     $('k-seit').textContent = dauer(seitLetzter());
     const gespartHeute = Math.max(0, db.vorher * tagesanteil(k) - c) * stueck();
     $('k-heute-geld').textContent = eur(gespartHeute);
+    $('k-serie').textContent = serie();
     const heute = db.log.filter((e) => dkey(new Date(e.t)) === k).sort((a, b) => b.t - a.t);
     $('heute-log').innerHTML = heute.length
-      ? heute.map((e) => `<div class="log-zeile"><span>🚬 ${uhr(e.t)}</span><span>${esc(e.g || 'ohne Angabe')}</span></div>`).join('')
+      ? heute.map((e) => `<div class="log-zeile"><span>🚬 ${uhr(e.t)}</span><span>${esc(e.g || 'ohne Angabe')}</span><button class="log-weg" data-t="${e.t}" aria-label="Diesen Eintrag entfernen">✕</button></div>`).join('')
       : '<p class="hint" style="margin-top:0">Noch nichts eingetragen.</p>';
     $('btn-minus').disabled = c === 0;
   }
@@ -150,6 +163,18 @@
   });
   $('ausl-ohne').addEventListener('click', () => { $('sheet-ausloeser').hidden = true; eintragen(''); });
   $('sheet-ausloeser').addEventListener('click', (e) => { if (e.target === $('sheet-ausloeser')) $('sheet-ausloeser').hidden = true; });
+  // Einzelnen Eintrag von heute entfernen (falls falsch angetippt)
+  $('heute-log').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-t]');
+    if (!b) return;
+    const t = Number(b.dataset.t);
+    const i = db.log.findIndex((x) => x.t === t);
+    if (i < 0) return;
+    db.log.splice(i, 1);
+    speichern();
+    toast('Eintrag entfernt');
+    render();
+  });
   $('btn-minus').addEventListener('click', () => {
     const k = dkey();
     const heute = db.log.filter((e) => dkey(new Date(e.t)) === k);
