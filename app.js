@@ -4,13 +4,12 @@
   'use strict';
 
   const KEY = 'rauchfrei.v1';
-  const NEWS_ID = 'rauchfrei-v5';
+  const NEWS_ID = 'rauchfrei-v6';
   const NEWS_KEY = 'rauchfrei.news';
   const NEWS = [
-    'Rückgängig: Versehentlich entfernt? Eintrag oder Grund holst du direkt in der Meldung zurück.',
-    'Gründe schreibst du jetzt direkt ins Feld unter „Mein Weg“, Enter speichert.',
-    'Mehr Gefühl: Jede gehaltene Lust lässt den Ring aufleuchten, Fenster gleiten weich, Esc schließt sie.',
-    'Besser lesbar: „Erinnerungen aufs Handy“ und der Hinweis oben haben jetzt genug Kontrast.',
+    'Platz frei: „Erinnerungen aufs Handy“ schwebt nicht mehr über den Karten, sondern steht unten im Reiter „Heute“.',
+    'Heute-Verlauf als Zeitleiste: Uhrzeit links, Auslöser als Etikett, ✕ zum Entfernen.',
+    'Saubere Zeiten: „1 Std“ statt „1 Std 0 Min“, Zahlen stehen ruhig in gleicher Breite.',
   ];
   const AUSLOESER = ['Stress', 'Kaffee', 'Pause', 'Langeweile', 'Alkohol', 'Nach dem Essen', 'Gesellschaft', 'Gewohnheit'];
   const TIPPS = [
@@ -104,8 +103,8 @@
     const min = Math.floor(ms / 60000);
     const h = Math.floor(min / 60);
     const tage = Math.floor(h / 24);
-    if (tage >= 1) return `${tage} ${tage === 1 ? 'Tag' : 'Tage'} ${h % 24} Std`;
-    if (h >= 1) return `${h} Std ${min % 60} Min`;
+    if (tage >= 1) return `${tage} ${tage === 1 ? 'Tag' : 'Tage'}${h % 24 ? ` ${h % 24} Std` : ''}`;
+    if (h >= 1) return `${h} Std${min % 60 ? ` ${min % 60} Min` : ''}`;
     return `${min} Min`;
   }
 
@@ -137,7 +136,7 @@
     $('k-serie').textContent = serie();
     const heute = db.log.filter((e) => dkey(new Date(e.t)) === k).sort((a, b) => b.t - a.t);
     $('heute-log').innerHTML = heute.length
-      ? heute.map((e) => `<div class="log-zeile"><span>🚬 ${uhr(e.t)}</span><span>${esc(e.g || 'ohne Angabe')}</span><button class="log-weg" data-t="${e.t}" aria-label="Diesen Eintrag entfernen">✕</button></div>`).join('')
+      ? heute.map((e) => `<div class="log-zeile"><span class="log-zeit">${uhr(e.t)} Uhr</span><span class="log-grund${e.g ? '' : ' leer'}">${esc(e.g || 'ohne Auslöser')}</span><button class="log-weg" data-t="${e.t}" aria-label="Diesen Eintrag entfernen">✕</button></div>`).join('')
       : '<p class="hint" style="margin-top:0">Noch nichts eingetragen.</p>';
     $('btn-minus').disabled = c === 0;
   }
@@ -235,7 +234,7 @@
     $('f-weniger').textContent = w.toLocaleString('de-DE');
     $('f-geld').textContent = eur(w * stueck());
     const min = w * MIN_PRO_ZIG;
-    $('f-zeit').textContent = min >= 1440 ? `${(min / 1440).toFixed(1).replace('.', ',')} Tage` : `${Math.floor(min / 60)} Std ${min % 60} Min`;
+    $('f-zeit').textContent = min >= 1440 ? `${(min / 1440).toFixed(1).replace('.', ',')} Tage` : (min < 60 ? `${min} Min` : `${Math.floor(min / 60)} Std${min % 60 ? ` ${min % 60} Min` : ''}`);
     $('f-lust').textContent = db.lust;
 
     const n = new Date();
