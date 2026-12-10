@@ -4,12 +4,10 @@
   'use strict';
 
   const KEY = 'rauchfrei.v1';
-  const NEWS_ID = 'rauchfrei-v6';
+  const NEWS_ID = 'rauchfrei-v7';
   const NEWS_KEY = 'rauchfrei.news';
   const NEWS = [
-    'Platz frei: „Erinnerungen aufs Handy“ schwebt nicht mehr über den Karten, sondern steht unten im Reiter „Heute“.',
-    'Heute-Verlauf als Zeitleiste: Uhrzeit links, Auslöser als Etikett, ✕ zum Entfernen.',
-    'Saubere Zeiten: „1 Std“ statt „1 Std 0 Min“, Zahlen stehen ruhig in gleicher Breite.',
+    'Ruhigere Oberfläche: Beim Antippen blinkt nichts mehr kurz schwarz auf, die Liste bleibt stehen.',
   ];
   const AUSLOESER = ['Stress', 'Kaffee', 'Pause', 'Langeweile', 'Alkohol', 'Nach dem Essen', 'Gesellschaft', 'Gewohnheit'];
   const TIPPS = [

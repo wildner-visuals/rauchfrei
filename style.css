@@ -234,10 +234,6 @@ main{padding:0 16px}
 .log-weg:hover,.log-weg:focus-visible{color:var(--alarm,#ff6b6b)}
 
 /* Feinschliff 9. Dezember 2026: Bewegung, Rückmeldung, Tippflächen */
-.view.active .kl>*,.view.active .ms,.view.active .grund{animation:rein .3s var(--ease) both}
-.view.active .kl>:nth-child(2),.view.active .ms:nth-child(2),.view.active .grund:nth-child(2){animation-delay:.05s}
-.view.active .kl>:nth-child(3),.view.active .ms:nth-child(3),.view.active .grund:nth-child(3){animation-delay:.1s}
-.view.active .kl>:nth-child(n+4),.view.active .ms:nth-child(n+4),.view.active .grund:nth-child(n+4){animation-delay:.15s}
 .view.active .chart .s i{transform-origin:bottom;animation:wachsen .5s var(--ease) both}
 @keyframes wachsen{from{transform:scaleY(0)}}
 .zig.neu{animation:zigpop .45s var(--ease)}
