@@ -264,3 +264,36 @@ main{padding:0 16px}
 .log-zeile .log-grund{justify-self:start;padding:4px 10px;border-radius:999px;background:rgba(255,138,61,.12);color:#ffb27a;font-size:14px}
 .log-zeile .log-grund.leer{background:rgba(255,255,255,.06);color:var(--muted)}
 .kachel b,.hero-mitte b,.zeit{font-variant-numeric:tabular-nums}
+
+/* Riskante Uhrzeiten und Belohnungen */
+.risiko{margin:0 0 14px;padding:14px 16px;border-radius:20px;border:1px solid rgba(255,200,87,.45);background:linear-gradient(150deg,rgba(255,200,87,.16),rgba(255,138,61,.08))}
+.risiko p{margin:0 0 10px}
+.risiko button{min-height:44px;padding:0 16px;border-radius:14px;background:var(--gold);color:#1d1400;font-family:var(--display);font-weight:800}
+.uhr-chart{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:96px;margin-bottom:10px}
+.uhr-chart div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0;position:relative;padding-bottom:18px}
+.uhr-chart i{display:block;border-radius:3px;background:rgba(255,255,255,.2)}
+.uhr-chart i.heiss{background:linear-gradient(180deg,var(--gold),var(--accent-2))}
+.uhr-chart span{position:absolute;left:0;bottom:0;font-size:11px;color:var(--muted)}
+.uhr-zeile{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.uhr-zeile span{color:var(--muted)}
+.ghost.breit{width:100%;min-height:48px;margin-top:10px}
+.guthaben{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;background:linear-gradient(150deg,rgba(61,220,151,.18),rgba(56,214,255,.08))}
+.guthaben b{font-size:26px;color:var(--accent);font-variant-numeric:tabular-nums}
+.wunsch{padding:12px 4px 14px 14px;margin-bottom:10px;border-radius:18px;background:var(--raised);border:1px solid var(--line)}
+.wunsch .balken,.wunsch small,.wunsch .cta{margin-right:10px}
+.wunsch small{display:block;margin-top:8px;color:var(--muted);font-size:13px}
+.wunsch.reicht{border-color:rgba(61,220,151,.5)}
+.wunsch.erfuellt{padding-bottom:12px;background:none;color:var(--muted)}
+.w-kopf{display:flex;align-items:center;gap:8px}
+.w-kopf b{flex:1;min-width:0;overflow-wrap:anywhere}
+.w-kopf span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.w-kopf button{width:44px;height:44px;flex:none;color:var(--muted)}
+.klein-cta{width:calc(100% - 10px);padding:12px;margin-top:12px;font-size:16px}
+.wunsch-form{display:grid;grid-template-columns:1fr 104px;gap:8px}
+.wunsch-form input{min-width:0;min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);outline:none}
+.wunsch-form input:focus{border-color:var(--accent)}
+.wunsch-form button{grid-column:1/-1;min-height:48px}
+.toast{white-space:normal!important;width:max-content;max-width:calc(100vw - 32px)!important;border-radius:20px!important}
+
+.ms b,.uhr-zeile b{font-size:17px!important}
+.ms span{line-height:1.4}

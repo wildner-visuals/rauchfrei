@@ -38,6 +38,11 @@
       <p id="hero-satz" class="hero-satz"></p>
     </div>
 
+    <div id="risiko" class="risiko" role="status" hidden>
+      <p id="risiko-text"></p>
+      <button id="risiko-lust" type="button">🌬️ Jetzt durchatmen</button>
+    </div>
+
     <button id="btn-zig" class="gross">🚬 Zigarette geraucht</button>
     <button id="btn-lust" class="lust">🌬️ Ich hab gerade Lust zu rauchen</button>
     <div class="klein"><button id="btn-minus">− eine zurück</button></div>
@@ -63,6 +68,15 @@
       <div class="kachel breit"><b id="f-lust">0</b><span>Mal Suchtdruck ausgehalten</span></div>
     </div>
 
+    <h2 class="sec">Belohnungen</h2>
+    <div class="kachel guthaben"><span>Frei für Wünsche</span><b id="b-guthaben">0 €</b></div>
+    <div id="wuensche"></div>
+    <form id="form-wunsch" class="wunsch-form" autocomplete="off">
+      <input id="w-name" maxlength="60" placeholder="Wunsch, z. B. Kinoabend" aria-label="Wunsch">
+      <input id="w-preis" inputmode="decimal" placeholder="Preis €" aria-label="Preis in Euro">
+      <button class="ghost" type="submit">Hinzufügen</button>
+    </form>
+
     <h2 class="sec">Letzte 14 Tage</h2>
     <div id="chart" class="chart"></div>
     <p class="hint">Rot heißt: über deiner Höchstgrenze an dem Tag.</p>
@@ -70,6 +84,13 @@
     <h2 class="sec">Dein Körper erholt sich</h2>
     <div id="meilen" class="kachel" style="padding:6px 14px"></div>
     <p class="hint">Die Zeit zählt ab deiner letzten Zigarette. Die Angaben sind typische Richtwerte, kein Arztbefund.</p>
+
+    <h2 class="sec">Deine riskanten Uhrzeiten</h2>
+    <div class="kachel">
+      <div id="uhr-chart" class="uhr-chart" hidden></div>
+      <div id="uhr-text"></div>
+      <button id="btn-uhr-kal" class="ghost breit" type="button" hidden>📅 Vorher im Kalender erinnern</button>
+    </div>
 
     <h2 class="sec">Was löst es aus?</h2>
     <div id="ausloeser" class="kachel"></div>
@@ -190,6 +211,7 @@
 
 <div id="toast" class="toast" hidden></div>
 
+<script src="kalender.js"></script>
 <script src="app.js"></script>
 <script src="hilfe.js" data-app="Rauchfrei" data-accent="#3ddc97" data-bottom="90" defer></script>
 <script src="push.js" data-app="Rauchfrei" defer></script>

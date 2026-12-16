@@ -4,10 +4,12 @@
   'use strict';
 
   const KEY = 'rauchfrei.v1';
-  const NEWS_ID = 'rauchfrei-v7';
+  const NEWS_ID = 'rauchfrei-v9';
   const NEWS_KEY = 'rauchfrei.news';
   const NEWS = [
-    'Ruhigere Oberfläche: Beim Antippen blinkt nichts mehr kurz schwarz auf, die Liste bleibt stehen.',
+    'Neu: Riskante Uhrzeiten. Die App erkennt, wann du am häufigsten rauchst, und warnt dich kurz vorher im Reiter Heute.',
+    'Neu: Belohnungen. Trag Wünsche mit Preis ein und gönn sie dir vom gesparten Geld.',
+    'Behoben: Plan ändern setzt „Tage dabei“ und das gesparte Geld nicht mehr zurück.',
   ];
   const AUSLOESER = ['Stress', 'Kaffee', 'Pause', 'Langeweile', 'Alkohol', 'Nach dem Essen', 'Gesellschaft', 'Gewohnheit'];
   const TIPPS = [
@@ -46,7 +48,7 @@
   /* ---------- Daten ---------- */
   function neu() {
     return { v: 1, eingerichtet: false, start: dkey(), startZeit: Date.now(), vorher: 20, limit: 10, auto: false, schritt: 1, tage: 7,
-      preis: 9, packung: 20, log: [], lust: 0, gruende: [] };
+      preis: 9, packung: 20, log: [], lust: 0, gruende: [], wuensche: [], planStart: '' };
   }
   function laden() {
     try {
@@ -59,10 +61,12 @@
   const speichern = () => localStorage.setItem(KEY, JSON.stringify(db));
 
   const anzahl = (k) => db.log.filter((e) => dkey(new Date(e.t)) === k).length;
+  // Beginn der Automatik; getrennt vom Start der App, damit der Fortschritt beim Ändern des Plans bleibt
+  const planStart = () => db.planStart || db.start;
   // Höchstgrenze eines Tages (mit Automatik sinkt sie ab dem Starttag)
   function grenze(k) {
     if (!db.auto) return db.limit;
-    const stufen = Math.floor(Math.max(0, tageZwischen(db.start, k)) / Math.max(1, db.tage));
+    const stufen = Math.floor(Math.max(0, tageZwischen(planStart(), k)) / Math.max(1, db.tage));
     return Math.max(0, db.limit - stufen * db.schritt);
   }
   // Wie viel vom Tag ist rum (Wachzeit 7 bis 23 Uhr), damit „gespart“ morgens nicht übertreibt
@@ -105,6 +109,97 @@
     if (h >= 1) return `${h} Std${min % 60 ? ` ${min % 60} Min` : ''}`;
     return `${min} Min`;
   }
+
+  /* ---------- Riskante Uhrzeiten ---------- */
+  // Aus den letzten 60 Tagen: Stunden, in denen du am häufigsten rauchst. Erst ab 10 Einträgen an 3 Tagen, sonst ist es Zufall.
+  function stunden() {
+    const ab = Date.now() - 60 * 864e5;
+    const eintraege = db.log.filter((e) => e.t >= ab);
+    const proStunde = Array(24).fill(0);
+    eintraege.forEach((e) => { proStunde[new Date(e.t).getHours()]++; });
+    return { eintraege, proStunde, genug: eintraege.length >= 10 && new Set(eintraege.map((e) => dkey(new Date(e.t)))).size >= 3 };
+  }
+  function riskant() {
+    const { eintraege, proStunde, genug } = stunden();
+    if (!genug) return [];
+    const schnitt = eintraege.length / Math.max(1, proStunde.filter(Boolean).length);
+    return proStunde.map((n, h) => ({ h, n })).filter((x) => x.n >= 3 && x.n >= schnitt).sort((a, b) => b.n - a.n).slice(0, 3)
+      .map((x) => {
+        const gruende = {};
+        eintraege.forEach((e) => { if (e.g && new Date(e.t).getHours() === x.h) gruende[e.g] = (gruende[e.g] || 0) + 1; });
+        const grund = Object.entries(gruende).sort((a, b) => b[1] - a[1])[0];
+        return { ...x, grund: grund ? grund[0] : '' };
+      }).sort((a, b) => a.h - b.h);
+  }
+  const fenster = (h) => `${h} bis ${h === 23 ? 0 : h + 1} Uhr`;
+  function renderRisiko() {
+    const n = new Date();
+    const min = n.getHours() * 60 + n.getMinutes();
+    const r = riskant();
+    // Warnung ab 20 Minuten vorher bis zum Ende der Stunde
+    const jetzt = r.find((x) => min >= x.h * 60 - 20 && min < (x.h + 1) * 60);
+    $('risiko').hidden = !jetzt;
+    if (jetzt) $('risiko-text').textContent = `${min < jetzt.h * 60 ? 'Gleich kommt' : 'Das ist'} eine schwierige Zeit für dich: ${fenster(jetzt.h)}${jetzt.grund ? `, oft wegen „${jetzt.grund}“` : ''}. Nimm dir jetzt schon etwas anderes vor.`;
+    const { proStunde, genug } = stunden();
+    const max = Math.max(1, ...proStunde);
+    $('uhr-chart').hidden = !genug;
+    $('uhr-chart').innerHTML = proStunde.map((z, h) => `<div title="${fenster(h)}: ${z}"><i class="${r.some((x) => x.h === h) ? 'heiss' : ''}" style="height:${Math.max(3, (z / max) * 100)}%"></i><span>${h % 6 === 0 ? h : ''}</span></div>`).join('');
+    $('uhr-text').innerHTML = genug
+      ? (r.length ? r.map((x) => `<div class="uhr-zeile"><b>${fenster(x.h)}</b><span>${x.n}×${x.grund ? ` · ${esc(x.grund)}` : ''}</span></div>`).join('') : 'Keine Uhrzeit sticht heraus.')
+      : '<span style="color:var(--muted)">Nach etwa 10 Einträgen an 3 verschiedenen Tagen siehst du hier deine schwierigen Uhrzeiten.</span>';
+    $('btn-uhr-kal').hidden = !r.length;
+  }
+  $('risiko-lust').addEventListener('click', () => lustStart());
+  $('btn-uhr-kal').addEventListener('click', () => {
+    window.kalenderTermine(riskant().map((x) => {
+      const start = new Date(); start.setHours(x.h, 0, 0, 0);
+      if (start < new Date()) start.setDate(start.getDate() + 1);
+      return { titel: 'Durchhalten 💚', start, minuten: 15, alarme: [10], regel: 'FREQ=DAILY;COUNT=30', notiz: 'Erinnerung aus Rauchfrei, 30 Tage lang. Trink ein Glas Wasser oder geh kurz raus.' };
+    }), 'Rauchfrei Erinnerungen');
+  });
+
+  /* ---------- Belohnungen ---------- */
+  // Wünsche: { id, name, preis, da? } – „da“ = eingelöst am. Guthaben = gespart minus eingelöste Wünsche.
+  const guthaben = () => weniger() * stueck() - db.wuensche.filter((w) => w.da).reduce((s, w) => s + w.preis, 0);
+  function renderBelohnungen() {
+    const g = Math.max(0, guthaben());
+    $('b-guthaben').textContent = eur(g);
+    const offen = db.wuensche.filter((w) => !w.da).sort((a, b) => a.preis - b.preis);
+    const da = db.wuensche.filter((w) => w.da).sort((a, b) => b.da.localeCompare(a.da));
+    const proTag = Math.max(0, db.vorher - grenze(dkey())) * stueck();
+    $('wuensche').innerHTML = (offen.map((w) => {
+      const reicht = g >= w.preis;
+      const rest = proTag > 0 ? Math.ceil((w.preis - g) / proTag) : 0;
+      return `<div class="wunsch${reicht ? ' reicht' : ''}" data-w="${esc(w.id)}"><div class="w-kopf"><b>${esc(w.name)}</b><span>${eur(w.preis)}</span><button data-act="weg" aria-label="${esc(w.name)} entfernen">✕</button></div>
+        <div class="balken"><i style="width:${Math.min(100, (g / w.preis) * 100)}%"></i></div>
+        ${reicht ? '<button class="cta klein-cta" data-act="ja">🎁 Gönn ich mir</button>' : `<small>Noch ${eur(w.preis - g)}${rest ? `, bei deinem Plan etwa ${rest} ${rest === 1 ? 'Tag' : 'Tage'}` : ''}</small>`}</div>`;
+    }).join('') || '<p class="hint" style="margin-top:0">Was willst du dir vom gesparten Geld gönnen? Trag einen Wunsch mit Preis ein.</p>')
+      + da.map((w) => `<div class="wunsch erfuellt" data-w="${esc(w.id)}"><div class="w-kopf"><b>✓ ${esc(w.name)}</b><span>${eur(w.preis)}</span><button data-act="zurueck" aria-label="${esc(w.name)} zurücknehmen">↺</button></div></div>`).join('');
+  }
+  $('form-wunsch').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('w-name').value.trim().slice(0, 60);
+    const preis = parseFloat($('w-preis').value.replace(/\./g, (m, i, s) => (s.includes(',') ? '' : m)).replace(',', '.'));
+    if (!name) { $('w-name').focus(); return; }
+    if (!(preis > 0)) { toast('Bitte einen Preis eintragen'); $('w-preis').focus(); return; }
+    db.wuensche.push({ id: Date.now().toString(36), name, preis: Math.round(preis * 100) / 100 });
+    $('w-name').value = ''; $('w-preis').value = '';
+    speichern(); render(); toast('Wunsch eingetragen 🎁');
+  });
+  $('wuensche').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const w = db.wuensche.find((x) => x.id === b.closest('[data-w]').dataset.w);
+    const act = b.dataset.act;
+    if (act === 'ja') { w.da = dkey(); toast(`Verdient! Viel Freude mit: ${w.name}`, () => { delete w.da; speichern(); render(); }); }
+    else if (act === 'zurueck') delete w.da;
+    else {
+      const i = db.wuensche.indexOf(w);
+      db.wuensche.splice(i, 1);
+      toast('Wunsch entfernt', () => { db.wuensche.splice(i, 0, w); speichern(); render(); });
+    }
+    speichern(); render();
+  });
 
   /* ---------- Heute ---------- */
   function renderHeute() {
@@ -199,7 +294,7 @@
       const rest = Math.max(0, lustEnde - Date.now());
       const s = Math.ceil(rest / 1000);
       $('lust-zeit').textContent = `${Math.floor(s / 60)}:${pad(s % 60)}`;
-      if (rest === 0) { clearInterval(lustTimer); $('tipp').textContent = 'Zeit um. Der Drang ist durch das Schlimmste durch. 💚'; }
+      if (rest === 0) { clearInterval(lustTimer); $('tipp').textContent = 'Zeit um. Das Schlimmste ist geschafft. 💚'; }
     };
     const atmen = () => {
       ein = !ein;
@@ -270,10 +365,10 @@
     if (db.auto) {
       const stufen = Math.ceil(db.limit / Math.max(1, db.schritt));
       const tageGesamt = stufen * db.tage;
-      const tage = Math.max(0, tageZwischen(db.start, dkey()));
+      const tage = Math.max(0, tageZwischen(planStart(), dkey()));
       p = Math.min(100, (tage / tageGesamt) * 100);
-      const ziel = addTage(new Date(db.start + 'T12:00'), tageGesamt);
-      t += ` Alle ${db.tage} Tage ${db.schritt} weniger. Rauchfrei ab ${ziel.toLocaleDateString('de-DE')}.`;
+      const ziel = addTage(new Date(planStart() + 'T12:00'), tageGesamt);
+      t += ` Alle ${db.tage} Tage ${db.schritt} weniger. Rauchfrei ab ${ziel.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}.`;
     } else {
       p = db.vorher ? Math.max(0, Math.min(100, (1 - g / db.vorher) * 100)) : 0;
       t += ' Automatik aus.';
@@ -316,7 +411,7 @@
     const neuLimit = zahl('p-limit', 0, 200, 10);
     const neuAuto = $('p-auto').checked;
     // Start der Automatik: ab heute von der gewählten Grenze aus
-    if (neuAuto && (!db.auto || neuLimit !== db.limit)) db.start = dkey();
+    if (neuAuto && (!db.auto || neuLimit !== db.limit)) db.planStart = dkey();
     db.vorher = zahl('p-vorher', 1, 200, 20);
     db.limit = neuLimit;
     db.auto = neuAuto;
@@ -402,7 +497,7 @@
     else if (!$('news').hidden) $('btn-news').click();
   });
 
-  function render() { renderHeute(); renderFortschritt(); renderWeg(); }
+  function render() { renderHeute(); renderRisiko(); renderFortschritt(); renderBelohnungen(); renderWeg(); }
 
   /* ---------- Neuigkeiten ---------- */
   function zeigeNeuigkeiten() {
@@ -421,5 +516,6 @@
   setInterval(() => {
     if (dkey() !== letzterTag) letzterTag = dkey();
     renderHeute();
+    renderRisiko();
   }, 30000);
 })();
