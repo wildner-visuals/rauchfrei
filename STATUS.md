@@ -1,5 +1,9 @@
 # STATUS – Rauchfrei
 
+## 18. Dezember 2026 (rauchfrei-v11)
+- Karte „Nächster Meilenstein“ auf Heute. Warum: Meilensteine gab es, aber nur unter Fortschritt.
+- Offen: nicht auf dem echten iPhone getestet.
+
 ## Optik-Runde 2 (17. Dezember 2026, Version rauchfrei-v10)
 - „Ich hab gerade Lust zu rauchen“ steht vor „Zigarette geraucht“, Zurücknehmen daneben statt darunter. Warum: Die Hilfe soll zuerst ins Auge fallen, vorher war der orange Knopf am auffälligsten.
 - Orange und Gelb durch Hellblau `#a9bcff` und Violett `#8f7bff` ersetzt. Gelb (`--warn`) bleibt nur am Ring ab 70 % der Grenze. Warum: Gelb ist jetzt eine echte Warnung.
