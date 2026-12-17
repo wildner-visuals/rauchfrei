@@ -40,15 +40,17 @@
 
     <div id="risiko" class="risiko" role="status" hidden>
       <p id="risiko-text"></p>
-      <button id="risiko-lust" type="button">🌬️ Jetzt durchatmen</button>
+      <button id="risiko-lust" type="button">Jetzt durchatmen</button>
     </div>
 
-    <button id="btn-zig" class="gross">🚬 Zigarette geraucht</button>
-    <button id="btn-lust" class="lust">🌬️ Ich hab gerade Lust zu rauchen</button>
-    <div class="klein"><button id="btn-minus">− eine zurück</button></div>
+    <button id="btn-lust" class="lust">Ich hab gerade Lust zu rauchen</button>
+    <div class="zaehlen">
+      <button id="btn-zig" class="zaehl-btn">🚬 Zigarette geraucht</button>
+      <button id="btn-minus" class="zaehl-weg">− 1 zurück</button>
+    </div>
 
     <div class="kl">
-      <div class="kachel"><b id="k-seit">–</b><span>seit der letzten Zigarette</span></div>
+      <div class="kachel"><b id="k-seit">–</b><span>seit der letzten</span></div>
       <div class="kachel"><b id="k-heute-geld">–</b><span>heute gespart</span></div>
       <div class="kachel breit"><b id="k-serie">0</b><span>Tage in Folge im Rahmen</span></div>
     </div>
@@ -62,9 +64,9 @@
   <section id="view-fortschritt" class="view">
     <div class="kl">
       <div class="kachel"><b id="f-tage">0</b><span>Tage dabei</span></div>
-      <div class="kachel"><b id="f-weniger">0</b><span>Zigaretten weniger als früher</span></div>
+      <div class="kachel"><b id="f-weniger">0</b><span>Zigaretten weniger</span></div>
       <div class="kachel"><b id="f-geld">0 €</b><span>gespart</span></div>
-      <div class="kachel"><b id="f-zeit">0</b><span>Lebenszeit gewonnen (ca.)</span></div>
+      <div class="kachel"><b id="f-zeit">0</b><span>Lebenszeit, geschätzt</span></div>
       <div class="kachel breit"><b id="f-lust">0</b><span>Mal Suchtdruck ausgehalten</span></div>
     </div>
 
@@ -129,7 +131,7 @@
     <span>Fortschritt</span>
   </button>
   <button data-view="weg" class="nav">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.4-7 10-7 10z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4M6 4.5h12l-3 4 3 4H6"/></svg>
     <span>Mein Weg</span>
   </button>
 </nav>

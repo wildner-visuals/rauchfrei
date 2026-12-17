@@ -1,5 +1,6 @@
 /* Rauchfrei: dunkel, ruhig, grün (frische Luft) mit Glut-Orange als Warnfarbe */
 :root{
+  color-scheme:dark;
   --bg:#07140f;
   --surface:#102019;
   --raised:#16291f;
@@ -7,8 +8,9 @@
   --muted:#9bb8aa;
   --line:rgba(255,255,255,.12);
   --accent:#3ddc97;
-  --accent-2:#ff8a3d;
-  --gold:#ffc857;
+  --accent-2:#8f7bff;
+  --gold:#a9bcff;
+  --warn:#ffc857;
   --font:-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;
   --display:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
   --safe-b:env(safe-area-inset-bottom);
@@ -32,14 +34,13 @@ input,select,textarea{font-size:16px}
 .bg span{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(70px);opacity:.28;animation:drift 22s ease-in-out infinite alternate}
 .bg span:nth-child(1){background:#3ddc97;left:-20vmax;top:-18vmax}
 .bg span:nth-child(2){background:#38d6ff;right:-22vmax;top:20vh;animation-duration:28s}
-.bg span:nth-child(3){background:#ff8a3d;left:10vw;bottom:-30vmax;animation-duration:30s}
+.bg span:nth-child(3){background:#1f8f86;left:10vw;bottom:-30vmax;animation-duration:30s}
 @keyframes drift{to{transform:translate(6vw,4vh) scale(1.08)}}
 
 /* Kopf */
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:calc(54px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 8px max(20px,env(safe-area-inset-left))}
 .eyebrow{margin:0 0 2px;color:var(--muted);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .top h1{font-size:34px;line-height:1.05}
-.serie{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(255,200,87,.14);border:1px solid rgba(255,200,87,.35);color:var(--gold);font-family:var(--display);font-weight:700;white-space:nowrap}
 
 main{padding:0 16px}
 .view{display:none;animation:rein .35s ease both}
@@ -59,7 +60,7 @@ main{padding:0 16px}
 .ring-card{position:relative;display:flex;align-items:center;gap:18px;padding:18px;margin-bottom:14px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--line);backdrop-filter:blur(12px)}
 .ring{width:112px;height:112px;flex:none;transform:rotate(-90deg);overflow:visible}
 .ring .spur{fill:none;stroke:rgba(255,255,255,.08);stroke-width:10}
-.ring .fg{fill:none;stroke:url(#x);stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:326.73;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1),stroke .4s;filter:drop-shadow(0 0 8px currentColor)}
+.ring .fg{fill:none;color:rgba(61,220,151,.45);stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:326.73;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1),stroke .4s;filter:drop-shadow(0 0 8px currentColor)}
 .ring-text b{display:block;font-family:var(--display);font-size:34px;line-height:1}
 .ring-text span{color:var(--muted);font-size:14px}
 
@@ -102,40 +103,6 @@ main{padding:0 16px}
 .verwalten-zeile{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:var(--raised);border:1px solid var(--line);text-align:left;width:100%}
 .verwalten-zeile .info p{font-size:13px}
 
-/* Tamagotchi */
-.pet-buehne{display:flex;flex-direction:column;align-items:center;padding:8px 0 0}
-.pet-wrap{width:230px;height:230px;position:relative;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45));--a:#5ef2c2;--b:#7aa2ff}
-.pet-wrap[data-mood="strahlt"]{--a:#5ef2c2;--b:#ff6fb5}
-.pet-wrap[data-mood="zufrieden"]{--a:#7aa2ff;--b:#5ef2c2}
-.pet-wrap[data-mood="muede"]{--a:#8b8fd6;--b:#5a5f9e}
-.pet-wrap[data-mood="traurig"]{--a:#7d8196;--b:#3c4058;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45)) saturate(.35)}
-.pet-wrap svg{width:100%;height:100%;overflow:visible}
-.pet-wrap .koerper{transform-origin:100px 150px;animation:atmen 3.2s ease-in-out infinite}
-.pet-wrap[data-mood="strahlt"] .koerper{animation:huepfen 1.6s ease-in-out infinite}
-.pet-wrap[data-mood="traurig"] .koerper{animation:sinken 4s ease-in-out infinite}
-.pet-wrap .augen{transform-origin:center;animation:blinzeln 5s infinite}
-.pet-wrap .zzz{animation:zzz 2.6s ease-in infinite;opacity:0}
-.pet-wrap[data-mood="muede"] .zzz,.pet-wrap[data-mood="traurig"] .zzz{opacity:1}
-.pet-wrap .funk{animation:funkeln 2s ease-in-out infinite}
-.pet-wrap .funk:nth-of-type(2){animation-delay:.7s}
-@keyframes atmen{50%{transform:scale(1.03,.97)}}
-@keyframes huepfen{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px) scale(1.02,.98)}}
-@keyframes sinken{50%{transform:translateY(4px) scale(.99)}}
-@keyframes blinzeln{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@keyframes zzz{0%{transform:translate(0,0);opacity:0}30%{opacity:1}100%{transform:translate(14px,-40px);opacity:0}}
-@keyframes funkeln{50%{opacity:.2;transform:scale(.6)}}
-
-.pet-name{margin-top:10px;font-family:var(--display);font-size:26px;font-weight:800;padding:4px 12px;border-radius:12px}
-.stufe{margin:0 0 6px;color:var(--muted);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
-.sprech{position:relative;margin:14px 6px 18px;padding:16px 18px;border-radius:20px;background:var(--raised);border:1px solid var(--line);font-size:16px;text-align:center}
-.sprech::before{content:"";position:absolute;left:50%;top:-8px;width:16px;height:16px;transform:translateX(-50%) rotate(45deg);background:var(--raised);border-left:1px solid var(--line);border-top:1px solid var(--line)}
-.messer{padding:14px 16px;margin-bottom:12px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
-.messer-kopf{display:flex;justify-content:space-between;align-items:baseline;color:var(--muted);font-size:14px}
-.messer-kopf b{font-family:var(--display);font-size:20px;color:var(--text)}
-.messer-kopf em{font-style:normal;color:var(--text)}
-.messer .bar{margin-top:10px;height:12px}
-.messer .bar i{background:linear-gradient(90deg,var(--accent),#38d6ff)}
-
 /* Formular / Sheet */
 .sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,5,14,.6);backdrop-filter:blur(6px);animation:fade .2s ease}
 @keyframes fade{from{opacity:0}}
@@ -177,50 +144,50 @@ main{padding:0 16px}
 .hero{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 18px;margin-bottom:14px;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--line)}
 .hero .ring{width:176px;height:176px}
 .hero .ring .fg{stroke:var(--accent);stroke-dasharray:326.73}
-.hero.warn .ring .fg{stroke:var(--gold)}
-.hero.over .ring .fg{stroke:#ff4d5e}
+.hero.warn .ring .fg{stroke:var(--warn);color:rgba(255,200,87,.3)}
+.hero.over .ring .fg{stroke:#ff4d5e;color:rgba(255,77,94,.35)}
 .hero-mitte{position:absolute;top:22px;left:0;right:0;height:176px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
 .hero-mitte b{font-family:var(--display);font-size:56px;line-height:1}
 .hero-mitte span{color:var(--muted);font-size:14px}
 .hero-satz{margin:0;text-align:center;color:var(--muted);font-size:15px}
 .zigs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .zig{width:26px;height:12px;border-radius:3px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06)}
-.zig.an{background:var(--accent-2);border-color:var(--accent-2)}
+.zig.an{background:var(--gold);border-color:var(--gold)}
 .zig.ueber{background:#ff4d5e;border-color:#ff4d5e}
-.gross{width:100%;padding:18px;border-radius:20px;font-family:var(--display);font-weight:800;font-size:18px;background:rgba(255,138,61,.14);border:1px solid rgba(255,138,61,.5);color:#ffb27a}
-.lust{width:100%;margin-top:10px;padding:18px;border-radius:20px;font-family:var(--display);font-weight:800;font-size:18px;background:linear-gradient(135deg,var(--accent),#38d6ff);color:#04130c;box-shadow:0 10px 30px -10px var(--accent)}
+.zaehlen{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:10px}
+.zaehlen button{min-height:54px;padding:0 16px;border-radius:18px;font-family:var(--display);font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.07)}
+.zaehlen .zaehl-weg{color:var(--muted);background:none;font-size:15px}
+.zaehlen button:disabled{opacity:.45}
+.lust{width:100%;padding:18px;border-radius:20px;font-family:var(--display);font-weight:800;font-size:18px;background:linear-gradient(135deg,var(--accent),#38d6ff);color:#04130c;box-shadow:0 10px 30px -10px var(--accent)}
 .kl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .kachel{padding:14px;border-radius:20px;background:var(--raised);border:1px solid var(--line)}
 .kachel b{display:block;font-family:var(--display);font-size:26px;line-height:1.1}
-.kachel span{color:var(--muted);font-size:13px}
+.kachel span{color:var(--muted);font-size:14px;line-height:1.35}
 .kachel.breit{grid-column:1/-1}
-.klein{display:flex;gap:10px;margin-top:10px}
-.klein button{flex:1;padding:11px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:700;font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
 .chip{padding:11px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:700}
 .chart{display:flex;align-items:flex-end;gap:5px;height:130px;padding:8px 4px 0;position:relative}
-.chart .s{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:10px;color:var(--muted)}
+.chart .s{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:12px;color:var(--muted)}
 .chart .s i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--accent);min-height:3px}
 .chart .s i.o{background:#ff4d5e}
 .chart .s i.leer{background:rgba(255,255,255,.12)}
-.chart .grenze{position:absolute;left:0;right:0;border-top:1.5px dashed rgba(255,200,87,.7)}
 .ms{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
 .ms:last-child{border:0}
 .ms .pkt{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.25);display:grid;place-items:center;font-size:14px}
 .ms.da .pkt{background:var(--accent);border-color:var(--accent);color:#04130c}
 .ms b{display:block}
 .ms span{color:var(--muted);font-size:14px}
-.balken{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+.balken{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px}
 .balken i{display:block;height:100%;border-radius:99px;background:var(--accent)}
 .atem{width:170px;height:170px;margin:10px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7af0c1,#1b8f63);display:grid;place-items:center;font-family:var(--display);font-weight:800;color:#04130c;font-size:20px;transform:scale(.6);transition:transform 4s ease-in-out}
 .atem.gross{transform:scale(1)}
 .zeit{font-family:var(--display);font-size:44px;text-align:center;margin:4px 0}
 .tipp{margin:10px 0;padding:14px;border-radius:16px;background:rgba(255,255,255,.06);text-align:center}
-.grund{display:flex;gap:10px;align-items:center;padding:12px 14px;margin-bottom:8px;border-radius:16px;background:var(--raised);border:1px solid var(--line)}
+.grund{display:flex;gap:10px;align-items:center;padding:6px 6px 6px 16px;margin-bottom:8px;border-radius:16px;background:var(--raised);border:1px solid var(--line)}
 .grund span{flex:1}
 .grund button{color:var(--muted);padding:4px 8px}
 .check{display:flex;gap:10px;align-items:center;margin:6px 0 12px}
-.check input{width:22px;height:22px;accent-color:#3ddc97}
+.check input{flex:none;width:22px;height:22px;accent-color:#3ddc97}
 .log-zeile{display:flex;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:15px}
 .log-zeile span:last-child{color:var(--muted)}
 
@@ -243,7 +210,6 @@ main{padding:0 16px}
 .hero.stark .hero-mitte b{animation:zigpop .6s var(--ease)}
 .log-weg{width:44px;height:44px;border-radius:12px}
 .grund button{min-width:44px;min-height:44px;border-radius:12px}
-.klein button{min-height:44px}
 .chip{min-height:44px}
 .toast button{min-height:32px;padding:4px 12px;border-radius:999px;background:#04130c;color:var(--accent);font-weight:800;font-size:14px}
 .grund-form{display:flex;gap:10px;margin-top:14px}
@@ -260,15 +226,15 @@ main{padding:0 16px}
 /* Durchgang 2: Heute-Verlauf als ruhige Zeitleiste, Zahlen in gleicher Breite */
 .log-zeile{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:6px 4px}
 .log-zeit{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
-.log-zeit::before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:var(--accent-2);vertical-align:middle}
-.log-zeile .log-grund{justify-self:start;padding:4px 10px;border-radius:999px;background:rgba(255,138,61,.12);color:#ffb27a;font-size:14px}
+.log-zeit::before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:var(--gold);vertical-align:middle}
+.log-zeile .log-grund{justify-self:start;padding:4px 10px;border-radius:999px;background:rgba(169,188,255,.13);color:#c3d0ff;font-size:14px}
 .log-zeile .log-grund.leer{background:rgba(255,255,255,.06);color:var(--muted)}
 .kachel b,.hero-mitte b,.zeit{font-variant-numeric:tabular-nums}
 
 /* Riskante Uhrzeiten und Belohnungen */
-.risiko{margin:0 0 14px;padding:14px 16px;border-radius:20px;border:1px solid rgba(255,200,87,.45);background:linear-gradient(150deg,rgba(255,200,87,.16),rgba(255,138,61,.08))}
+.risiko{margin:0 0 14px;padding:14px 16px;border-radius:20px;border:1px solid rgba(169,188,255,.35);background:rgba(169,188,255,.1)}
 .risiko p{margin:0 0 10px}
-.risiko button{min-height:44px;padding:0 16px;border-radius:14px;background:var(--gold);color:#1d1400;font-family:var(--display);font-weight:800}
+.risiko button{min-height:44px;padding:0 16px;border-radius:14px;border:1px solid rgba(169,188,255,.5);background:rgba(169,188,255,.12);color:#d5deff;font-family:var(--display);font-weight:800}
 .uhr-chart{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:96px;margin-bottom:10px}
 .uhr-chart div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0;position:relative;padding-bottom:18px}
 .uhr-chart i{display:block;border-radius:3px;background:rgba(255,255,255,.2)}

@@ -4,12 +4,11 @@
   'use strict';
 
   const KEY = 'rauchfrei.v1';
-  const NEWS_ID = 'rauchfrei-v9';
+  const NEWS_ID = 'rauchfrei-v10';
   const NEWS_KEY = 'rauchfrei.news';
   const NEWS = [
-    'Neu: Riskante Uhrzeiten. Die App erkennt, wann du am häufigsten rauchst, und warnt dich kurz vorher im Reiter Heute.',
-    'Neu: Belohnungen. Trag Wünsche mit Preis ein und gönn sie dir vom gesparten Geld.',
-    'Behoben: Plan ändern setzt „Tage dabei“ und das gesparte Geld nicht mehr zurück.',
+    'Der Knopf „Ich hab gerade Lust zu rauchen“ steht jetzt ganz oben, das Eintragen direkt darunter. So ist die Hilfe zuerst da.',
+    'Ruhigere Farben ohne Orange und ein neues Symbol. Gelb heißt nur noch: Du bist nah an deiner Grenze.',
   ];
   const AUSLOESER = ['Stress', 'Kaffee', 'Pause', 'Langeweile', 'Alkohol', 'Nach dem Essen', 'Gesellschaft', 'Gewohnheit'];
   const TIPPS = [
@@ -154,7 +153,7 @@
     window.kalenderTermine(riskant().map((x) => {
       const start = new Date(); start.setHours(x.h, 0, 0, 0);
       if (start < new Date()) start.setDate(start.getDate() + 1);
-      return { titel: 'Durchhalten 💚', start, minuten: 15, alarme: [10], regel: 'FREQ=DAILY;COUNT=30', notiz: 'Erinnerung aus Rauchfrei, 30 Tage lang. Trink ein Glas Wasser oder geh kurz raus.' };
+      return { titel: 'Durchhalten', start, minuten: 15, alarme: [10], regel: 'FREQ=DAILY;COUNT=30', notiz: 'Erinnerung aus Rauchfrei, 30 Tage lang. Trink ein Glas Wasser oder geh kurz raus.' };
     }), 'Rauchfrei Erinnerungen');
   });
 
@@ -294,7 +293,7 @@
       const rest = Math.max(0, lustEnde - Date.now());
       const s = Math.ceil(rest / 1000);
       $('lust-zeit').textContent = `${Math.floor(s / 60)}:${pad(s % 60)}`;
-      if (rest === 0) { clearInterval(lustTimer); $('tipp').textContent = 'Zeit um. Das Schlimmste ist geschafft. 💚'; }
+      if (rest === 0) { clearInterval(lustTimer); $('tipp').textContent = 'Zeit um. Das Schlimmste ist geschafft.'; }
     };
     const atmen = () => {
       ein = !ein;
@@ -390,7 +389,7 @@
     if (!t) { $('grund-text').focus(); return; }
     db.gruende.push(t.slice(0, 140)); speichern(); render();
     $('grund-text').value = '';
-    toast('Grund gespeichert 💚');
+    toast('Grund gespeichert');
   });
 
   function planOeffnen() {
