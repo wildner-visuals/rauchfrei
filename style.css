@@ -263,3 +263,11 @@ main{padding:0 16px}
 
 .ms b,.uhr-zeile b{font-size:17px!important}
 .ms span{line-height:1.4}
+
+/* Nächster Meilenstein */
+.naechster{margin-top:12px;padding:14px}
+.naechster[hidden]{display:none}
+.n-kopf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.n-kopf span,#n-text{color:var(--muted);font-size:14px}
+.naechster .balken{margin:10px 0 8px}
+.naechster b{font-size:17px}

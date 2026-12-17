@@ -4,9 +4,10 @@
   'use strict';
 
   const KEY = 'rauchfrei.v1';
-  const NEWS_ID = 'rauchfrei-v10';
+  const NEWS_ID = 'rauchfrei-v11';
   const NEWS_KEY = 'rauchfrei.news';
   const NEWS = [
+    'Neu: Unter „Heute“ siehst du den nächsten Meilenstein für deinen Körper und wie lange es noch bis dahin ist.',
     'Der Knopf „Ich hab gerade Lust zu rauchen“ steht jetzt ganz oben, das Eintragen direkt darunter. So ist die Hilfe zuerst da.',
     'Ruhigere Farben ohne Orange und ein neues Symbol. Gelb heißt nur noch: Du bist nah an deiner Grenze.',
   ];
@@ -223,6 +224,17 @@
       : rest === 0 ? 'Grenze erreicht. Ab jetzt keine mehr.'
       : `Noch ${rest} erlaubt. Jede, die du auslässt, zählt.`;
     $('k-seit').textContent = dauer(seitLetzter());
+    const std = seitLetzter() / 3600000;
+    const i = MEILEN.findIndex(([s]) => std < s);
+    $('naechster').hidden = i < 0;
+    if (i >= 0) {
+      const [ziel, name, text] = MEILEN[i];
+      const von = i ? MEILEN[i - 1][0] : 0;
+      $('n-name').textContent = `Nächster Meilenstein: ${name}`;
+      $('n-text').textContent = text;
+      $('n-rest').textContent = `noch ${dauer((ziel - std) * 3600000)}`;
+      $('n-bar').style.width = `${Math.max(0, Math.round(((std - von) / (ziel - von)) * 100))}%`;
+    }
     const gespartHeute = Math.max(0, db.vorher * tagesanteil(k) - c) * stueck();
     $('k-heute-geld').textContent = eur(gespartHeute);
     $('k-serie').textContent = serie();
