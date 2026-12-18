@@ -4,9 +4,10 @@
   'use strict';
 
   const KEY = 'rauchfrei.v1';
-  const NEWS_ID = 'rauchfrei-v11';
+  const NEWS_ID = 'rauchfrei-v12';
   const NEWS_KEY = 'rauchfrei.news';
   const NEWS = [
+    'Neu: Im Lust-Moment erinnert dich ein Satz an einen offenen Wunsch, für den du das Geld sparst.',
     'Neu: Unter „Heute“ siehst du den nächsten Meilenstein für deinen Körper und wie lange es noch bis dahin ist.',
     'Der Knopf „Ich hab gerade Lust zu rauchen“ steht jetzt ganz oben, das Eintragen direkt darunter. So ist die Hilfe zuerst da.',
     'Ruhigere Farben ohne Orange und ein neues Symbol. Gelb heißt nur noch: Du bist nah an deiner Grenze.',
@@ -314,6 +315,11 @@
     };
     const tipp = () => { $('tipp').textContent = TIPPS[Math.floor(Math.random() * TIPPS.length)]; };
     tipp(); tick();
+    // Im Lust-Moment: ein offener Wunsch, für den du dir das Geld aufhebst
+    const offen = db.wuensche.filter((w) => !w.da);
+    const zeile = $('lust-wunsch');
+    if (offen.length) { const w = offen[Math.floor(Math.random() * offen.length)]; zeile.textContent = `Denk an deinen Wunsch: ${w.name}, ${eur(w.preis)}.`; zeile.hidden = false; }
+    else zeile.hidden = true;
     clearInterval(lustTimer);
     let n = 0;
     lustTimer = setInterval(() => { n++; tick(); if (n % 4 === 0) atmen(); if (n % 25 === 0) tipp(); }, 1000);
