@@ -23,3 +23,6 @@
 ## Offen
 - Keine offenen Fragen. Preis je Packung (Start 9 €) und Zigaretten vorher (Start 20) trägt Julius beim ersten Öffnen ein.
 - Idee: gemeinsamer Zähler mit dem Habit-Tracker (heute zählen beide getrennt).
+
+## 21.12.2026 Feinschliff-Durchgang
+- Knöpfe reagieren beim Antippen, sauberere Überschriften, sichtbarer Tastaturfokus; wo vorhanden: Support/Account scrollen mit statt zu verdecken, Anmelde-Tor in App-Farbe mit Symbol. Warum: Julius wollte alle Apps schöner und feiner. Geprüft: Mac (headless, erfundene Daten), nicht am iPhone.
