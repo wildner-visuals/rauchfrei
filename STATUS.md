@@ -1,5 +1,10 @@
 # STATUS – Rauchfrei
 
+## 22. Dezember 2026, tiefe Prüfung (rauchfrei-v22)
+- Behoben: Höchstgrenze 0 wurde als 10 gespeichert; „1.200“ als Wunschpreis galt als 1,20 €; am ersten Tag zählte der ganze Tag als gespart; Doppeltippen zählte zwei Zigaretten; kaputte Einträge legten die App lahm.
+- Ergänzt: längste Pause als Rekord, Vergleich der letzten 7 Tage mit den 7 davor. Warum: Erfolg sichtbar machen.
+- Offen: nicht am iPhone getestet. Gespartes kann bei vorhandenen Nutzern durch die Korrektur des ersten Tages etwas sinken.
+
 ## 18. Dezember 2026 (rauchfrei-v11)
 - Karte „Nächster Meilenstein“ auf Heute. Warum: Meilensteine gab es, aber nur unter Fortschritt.
 - Offen: nicht auf dem echten iPhone getestet.
