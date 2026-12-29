@@ -1,3 +1,10 @@
+## 29.12.2026: Design-Runde (rauchfrei-v30)
+- Nur noch Grün als Leuchtfarbe, Hinweise und Navigation ruhig. Warum: blauer Verlauf und Fliederblau lenkten vom Wichtigen ab.
+- Fortschritt: „gespart“ groß oben; Erholung markiert den nächsten Schritt in Worten. Warum: Hauptzahl zuerst, Offenes sichtbar.
+- „Geschafft“ und Speichern zeigen Ring und Haken. Warum: schöner Abschluss.
+- Zeit seit der letzten Zigarette bleibt einzeilig. `feinschliff.js` und Link-Vorschau eingebaut.
+- Geprüft am Mac (390 px, erfundene Daten, ohne Netz). Nicht geprüft: iPhone.
+
 ## 25.12.2026: Optik-Prüfrunde (rauchfrei-v28)
 - „Letzte 14 Tage“ zeigte am Handy nur 10 Tage, die leeren Balken waren zu breit (Klasse `leer` bekam Innenabstand). Gleiche Ursache machte Einträge ohne Auslöser unnötig hoch. Beides behoben.
 - Hinter der Uhr liegt beim Scrollen ein ruhiger Verlauf in Hintergrundfarbe (nur als Home-Bildschirm-App sichtbar). Warum: Inhalt lief unter die Uhrzeit und war dort schwer lesbar.
